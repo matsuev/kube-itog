@@ -1,0 +1,36 @@
+name: Deploy to Kubernetes
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Extract tag name
+        id: get_tag
+        run: echo "TAG=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
+
+      - name: Set up kubectl
+        uses: kubernetes-sigs/setup-kubectl@v1
+
+      - name: Configure Kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" > ~/.kube/config
+
+      - name: Apply K8s ConfigMaps and Services
+        run: kubectl apply -f deployments/k8s/configmaps.yaml -f deployments/k8s/services.yaml -f deployments/k8s/ingress.yaml 
+
+      - name: Deploy updated images
+        run: |
+          REPO_BASE=${{ vars.DOCKER_USERNAME }}/${{ vars.REPO_OWNER }}
+          kubectl set image deployments/k8s/root-app-deployment root-app-container=$REPO_BASE_root-service:${{ env.TAG }}
+          kubectl set image deployments/k8s/api-app-deployment api-app-container=$REPO_BASE_api-service:${{ env.TAG }}
+          kubectl set image deployments/k8s/info-app-deployment info-app-container=$REPO_BASE_info-service:${{ env.TAG }}
+          kubectl set image deployments/k8s/login-app-deployment login-app-container=$REPO_BASE_login-service:${{ env.TAG }}
+          
+          kubectl apply -f deployments/k8s/deployments.yaml
