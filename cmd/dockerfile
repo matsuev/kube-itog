@@ -1,0 +1,21 @@
+FROM golang:alpine AS builder
+
+WORKDIR /app
+
+COPY go.mod .
+RUN go mod tidy
+
+ARG APP_NAME
+
+COPY ./cmd/${APP_NAME} .
+
+RUN go build -o ${APP_NAME} ./app/${APP_NAME}
+
+# ----------------------------------------------------------------
+FROM alpine:latest
+
+WORKDIR /app
+
+COPY --from=builder /app${APP_NAME} .
+
+ENTRYPOINT [ "/app/${APP_NAME}" ]

@@ -1,0 +1,29 @@
+name: Lint and Test Go applications
+
+on:
+  workflow_dispatch:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Install golangci-lint
+        run: curl -sSfL raw.githubusercontent.com | sh -s -- -v v1.59.1
+
+      - name: Run golangci-lint
+        run: |
+          ./golangci-lint run ./cmd/root-service/...
+          ./golangci-lint run ./cmd/api-service/...
+          ./golangci-lint run ./cmd/info-service/...
+          ./golangci-lint run ./cmd/login-service/...
+      
+      - name: Run Go tests
+        run: go build -v ./...
