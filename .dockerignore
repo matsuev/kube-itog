@@ -1,0 +1,11 @@
+# Ignore development files and directories
+.git
+.vscode
+node_modules/
+*.log
+tmp/
+
+# Ignore build artifacts and secrets
+dist/
+build/
+.env

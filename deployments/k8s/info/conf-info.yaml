@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: conf-info
+  namespace: sirius
+data:
+  INFO_APP_NAME: "INFO"
+  LOG_LEVEL: "INFO"
+  INFO_BIND_PORT: "8080"
